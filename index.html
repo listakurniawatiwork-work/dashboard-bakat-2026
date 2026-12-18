@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Asesmen Bakat Murid 2026</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/highcharts@11/highcharts.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highcharts@11/highcharts-more.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highcharts@11/modules/accessibility.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow">Balai Pengelolaan Pengujian Pendidikan</p>
+      <h1>Asesmen Bakat Murid <span id="tahun">2026</span></h1>
+      <p class="lede">Profil hasil tujuh subtes bakat menurut wilayah, jenis sekolah, dan jenis kelamin.</p>
+    </div>
+  </header>
+
+  <section class="filters">
+    <div class="wrap filter-row">
+      <label>Provinsi<select id="f-prov"></select></label>
+      <label>Kabupaten/Kota<select id="f-kab" disabled></select></label>
+      <label>Jenis sekolah<select id="f-jenis"></select></label>
+      <label>Jenis kelamin<select id="f-jk"></select></label>
+      <label class="grow">Sekolah<select id="f-sek" disabled></select></label>
+      <button id="f-reset" type="button">Atur ulang</button>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div class="scope">
+      <p id="scope-teks"></p>
+      <p id="scope-warn" class="warn" hidden></p>
+    </div>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="grid two">
+      <article class="card only-wilayah"><h2>Sekolah yang berpartisipasi</h2><div id="c-donat-sek" class="chart"></div></article>
+      <article class="card"><h2>Peserta didik yang berpartisipasi</h2><div id="c-donat-jk" class="chart"></div></article>
+    </section>
+
+    <section class="grid three only-wilayah">
+      <article class="card"><h2>Peserta didik per jenjang &amp; status</h2><div id="c-jen-pst" class="chart sm"></div></article>
+      <article class="card"><h2>Satuan pendidikan per jenjang &amp; status</h2><div id="c-jen-sek" class="chart sm"></div></article>
+      <article class="card"><h2>Peserta didik per jenjang &amp; jenis kelamin</h2><div id="c-jen-jk" class="chart sm"></div></article>
+    </section>
+
+    <section class="grid one">
+      <article class="card">
+        <h2 id="judul-rerata">Rerata skor bakat per jenjang</h2>
+        <p class="note" id="note-rerata">Skor 0–100. Tanda ◆ menunjukkan rerata nasional; arahkan kursor ke batang untuk melihat angkanya.</p>
+        <div id="c-rerata" class="chart"></div>
+      </article>
+    </section>
+
+    <section class="grid one">
+      <article class="card">
+        <h2>Persentase tingkat bakat</h2>
+        <div class="table-wrap"><table id="t-tingkat" class="tingkat"></table></div>
+        <div id="c-tumpuk" class="chart"></div>
+      </article>
+    </section>
+
+    <section class="grid two">
+      <article class="card">
+        <h2>Bakat paling menonjol</h2>
+        <p class="note">Persentase siswa yang subtes ini menjadi bakat paling menonjolnya, berdasarkan skor baku terhadap rerata nasional.</p>
+        <div id="c-menonjol" class="chart"></div>
+      </article>
+      <article class="card only-wilayah" id="card-box">
+        <h2>Disparitas bakat</h2>
+        <p class="note">Kotak = 50% siswa di tengah (Q1–Q3), garis putih = median, garis tegak = skor terendah sampai tertinggi.</p>
+        <div id="c-box" class="chart"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Sumber: hasil tabulasi ABM <span id="tahun2">2026</span>, Tim Analisis BP3. Angka dengan peserta kurang dari 30 ditandai karena kurang stabil.</p>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
