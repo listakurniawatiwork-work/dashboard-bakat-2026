@@ -222,7 +222,7 @@
         yAxis: { min: 0, max: 100, title: { text: "Skor" } },
         legend: { enabled: false },
         plotOptions: { boxplot: { fillColor: "#1BA68A", color: "#0B6F60", medianColor: "#ffffff", medianWidth: 2, whiskerLength: "40%" } },
-        tooltip: { pointFormat: "Skor tertinggi: {point.high}<br>¾ siswa skornya di bawah: {point.q3}<br>Skor tengah (median): {point.median}<br>¼ siswa skornya di bawah: {point.q1}<br>Skor terendah: {point.low}" },
+        tooltip: { pointFormat: "Maksimum: {point.high}<br>Kuartil atas (Q3): {point.q3}<br>Median (Q2): {point.median}<br>Kuartil bawah (Q1): {point.q1}<br>Minimum: {point.low}<br>Rentang antarkuartil (IQR): {(subtract point.q3 point.q1)}" },
         series: [{ name: "Skor", data: rec.q.map((q) => [q.minimum, q.q1, q.median, q.q3, q.maksimum]) }],
       });
     }
