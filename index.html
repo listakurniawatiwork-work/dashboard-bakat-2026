@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
   <title>Dashboard Asesmen Bakat Murid 2026</title>
   <link rel="stylesheet" href="assets/style.css">
   <script src="https://cdn.jsdelivr.net/npm/highcharts@11/highcharts.js"></script>
@@ -87,7 +88,7 @@
     <section class="grid one">
       <article class="card">
         <h2>Persentase tingkat bakat</h2>
-        <p class="sub-judul">Tingkat nasional <span class="note">(pembanding tetap, tidak ikut filter)</span></p>
+        <p class="sub-judul">Tingkat nasional <span class="note">(pembanding tetap)</span></p>
         <div class="table-wrap"><table id="t-tingkat" class="tingkat"></table></div>
         <p class="sub-judul" id="judul-tumpuk">Wilayah terpilih</p>
         <div id="c-tumpuk" class="chart"></div>
@@ -97,19 +98,17 @@
     <section class="grid two">
       <article class="card">
         <h2>Bakat paling menonjol</h2>
-        <p class="note">Persentase siswa yang subtes ini menjadi bakat paling menonjolnya, berdasarkan skor baku terhadap rerata nasional.</p>
         <div id="c-menonjol" class="chart"></div>
       </article>
       <article class="card only-wilayah" id="card-box">
         <h2>Disparitas bakat: seberapa beragam skor siswa</h2>
-        <p class="note">Makin panjang kotak hijau (tempat separuh siswa berada, dengan garis putih sebagai skor tengah), makin beragam skor siswa pada subtes itu.</p>
         <div id="c-box" class="chart"></div>
       </article>
     </section>
   </main>
 
   <footer class="wrap foot">
-    <p>Sumber: hasil tabulasi ABM <span id="tahun2">2026</span>, Tim Analisis BP3. Angka dengan peserta kurang dari 30 ditandai karena kurang stabil.</p>
+    <p>Sumber: hasil tabulasi ABM <span id="tahun2">2026</span></p>
   </footer>
 
   <script src="assets/app.js"></script>

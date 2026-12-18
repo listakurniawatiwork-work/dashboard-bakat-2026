@@ -29,6 +29,20 @@
     "papua barat daya": "id-ib", "papua": "id-pa", "papua selatan": "id-pa", "papua tengah": "id-pa", "papua pegunungan": "id-pa",
   };
   const normal = (t) => String(t).toLowerCase().replace(/^prov(insi)?\.?\s*/, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  // Cocokkan nama provinsi ke kode peta. Toleran terhadap variasi penulisan
+  // seperti "D.K.I. Jakarta", "DKI Jakarta", "Daerah Khusus Jakarta", atau "Daerah Khusus Ibukota Jakarta".
+  const KUNCI_PETA = Object.keys(KODE_PETA).sort((a, b) => b.length - a.length);
+  const tidakCocok = new Set();
+  function kodeProv(nama) {
+    const n = normal(nama);
+    if (KODE_PETA[n]) return KODE_PETA[n];
+    const rapat = n.replace(/\b([a-z]) (?=[a-z]\b)/g, "$1"); // "d k i jakarta" -> "dki jakarta"
+    if (KODE_PETA[rapat]) return KODE_PETA[rapat];
+    const kunci = KUNCI_PETA.find((k) => (" " + n + " ").includes(" " + k + " "));
+    if (kunci) return KODE_PETA[kunci];
+    if (!tidakCocok.has(nama)) { tidakCocok.add(nama); console.warn("Provinsi tidak ditemukan di peta:", nama); }
+    return null;
+  }
   const MIN_N = 30;
 
   const el = (id) => document.getElementById(id);
@@ -201,15 +215,24 @@
     });
 
     // Bakat paling menonjol
-    const urut = m.subtes.map((nm, i) => [nm, rec.s[i].pct_menonjol]).sort((a, b) => b[1] - a[1]);
+    // Jumlah siswa: pakai n_menonjol dari tabulasi bila ada; kalau belum ada, ditaksir dari persen × peserta (diberi tanda ≈)
+    const N = rec.r.peserta;
+    const urut = m.subtes.map((nm, i) => {
+      const s = rec.s[i], pasti = s.n_menonjol != null;
+      return { name: nm, y: s.pct_menonjol, jml: pasti ? s.n_menonjol : Math.round((s.pct_menonjol || 0) / 100 * N), pasti };
+    }).sort((a, b) => b.y - a.y);
     chart("c-menonjol", {
-      chart: { type: "bar" },
-      xAxis: { categories: urut.map((u) => u[0]) },
+      chart: { type: "bar", marginRight: 28 },
+      xAxis: { categories: urut.map((u) => u.name) },
       yAxis: { title: { text: null }, labels: { format: "{value}%" } },
       legend: { enabled: false },
       plotOptions: { bar: { color: "#1BA68A", dataLabels: { enabled: true, format: "{y:,.1f}%" } } },
-      tooltip: { pointFormat: "<b>{point.y:,.1f}%</b> siswa" },
-      series: [{ name: "Paling menonjol", data: urut.map((u) => u[1]) }],
+      tooltip: { formatter() {
+        const p = this.point;
+        return `<span style="font-size:0.8em">${p.name}</span><br><b>${Highcharts.numberFormat(p.y, 1)}%</b> siswa<br>` +
+          `${p.pasti ? "" : "≈ "}${fmt(p.jml)} dari ${fmt(N)} siswa`;
+      } },
+      series: [{ name: "Paling menonjol", data: urut }],
     });
 
     // Boxplot
@@ -222,7 +245,7 @@
         yAxis: { min: 0, max: 100, title: { text: "Skor" } },
         legend: { enabled: false },
         plotOptions: { boxplot: { fillColor: "#1BA68A", color: "#0B6F60", medianColor: "#ffffff", medianWidth: 2, whiskerLength: "40%" } },
-        tooltip: { pointFormat: "Skor tertinggi: {point.high}<br>¾ siswa skornya di bawah: {point.q3}<br>Skor tengah (median): {point.median}<br>¼ siswa skornya di bawah: {point.q1}<br>Skor terendah: {point.low}" },
+        tooltip: { pointFormat: "Maksimum: {point.high}<br>Kuartil atas (Q3): {point.q3}<br>Median (Q2): {point.median}<br>Kuartil bawah (Q1): {point.q1}<br>Minimum: {point.low}<br>Rentang antarkuartil (IQR): {(subtract point.q3 point.q1)}" },
         series: [{ name: "Skor", data: rec.q.map((q) => [q.minimum, q.q1, q.median, q.q3, q.maksimum]) }],
       });
     }
@@ -239,7 +262,7 @@
     // Kumpulkan per kode peta; provinsi yang berbagi kode digabung berbobot jumlah peserta
     const grup = {};
     state.provinsi.filter((b) => b.jenis_sekolah === jenis && b.jenis_kelamin === jk).forEach((b) => {
-      const kode = KODE_PETA[normal(b.provinsi)];
+      const kode = kodeProv(b.provinsi);
       if (!kode) return;
       const x = buka(b);
       (grup[kode] ??= []).push(x);
