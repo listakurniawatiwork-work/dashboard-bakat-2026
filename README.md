@@ -31,7 +31,7 @@ abm-dashboard/
 | Partisipasi per jenjang menurut status dan jenis kelamin | `tab_ringkasan` |
 | Peta Indonesia: rerata skor per subtes atau bakat paling menonjol per provinsi (klik provinsi untuk memilihnya) | `tab_ringkasan`, `tab_subtes` (lewat `data/provinsi.json`) |
 | Rerata skor per jenjang, dengan penanda rerata nasional | `tab_subtes` |
-| Tabel dan batang bertumpuk tingkat bakat | `tab_subtes` |
+| Tabel tingkat bakat nasional (pembanding tetap, tidak ikut filter) dan batang bertumpuk untuk wilayah terpilih | `tab_subtes` |
 | Bakat paling menonjol | `tab_subtes` (`pct_menonjol`) |
 | Boxplot disparitas (sampai kab/kota) | `tab_sebaran` |
 | Halaman sekolah (dipilih dari dropdown) | `tab_ringkasan_sekolah`, `tab_subtes_sekolah` |

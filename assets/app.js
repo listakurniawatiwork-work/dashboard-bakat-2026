@@ -174,22 +174,30 @@
       state.charts["c-rerata"].update({ plotOptions: { column: { dataLabels: { format: "{y:,.2f}" } } } });
     }
 
-    // Tabel tingkat
+    // Tabel tingkat: selalu nasional (semua jenis sekolah, semua jenis kelamin) sebagai pembanding tetap
     const kunci = ["pct_sangat_baik", "pct_baik", "pct_sedang", "pct_kurang"];
     const kls = ["t-sb", "t-b", "t-s", "t-k"];
+    const nasTetap = cari(state.nasional, { jenis_sekolah: SEMUA, jenis_kelamin: SEMUA });
     el("t-tingkat").innerHTML =
       `<thead><tr><th>Tingkat</th>${m.subtes.map((s) => `<th>${s}</th>`).join("")}</tr></thead><tbody>` +
-      kunci.map((k, i) => `<tr class="${kls[i]}"><th>${TINGKAT[i]}</th>${rec.s.map((s) => `<td>${s[k] ? fmt(s[k], 1) : ""}</td>`).join("")}</tr>`).join("") +
+      kunci.map((k, i) => `<tr class="${kls[i]}"><th>${TINGKAT[i]}</th>${nasTetap.s.map((s) => `<td>${s[k] ? fmt(s[k], 1) : ""}</td>`).join("")}</tr>`).join("") +
       "</tbody>";
+    el("judul-tumpuk").textContent = el("scope-teks").textContent || "Wilayah terpilih";
 
     // Batang bertumpuk
     chart("c-tumpuk", {
-      chart: { type: "column" },
+      chart: { type: "column", marginTop: 34 },
       xAxis: { categories: m.subtes },
       yAxis: { max: 100, title: { text: null }, labels: { format: "{value}%" } },
       plotOptions: { column: { stacking: "percent", dataLabels: { enabled: true, formatter() { return this.y >= 4 ? Highcharts.numberFormat(this.y, 1) + "%" : ""; }, style: { fontWeight: "normal", fontSize: "11px", textOutline: "none" } } } },
       tooltip: { pointFormat: "{series.name}: <b>{point.y:,.1f}%</b>" },
-      series: kunci.map((k, i) => ({ name: TINGKAT[i], color: WARNA.tingkat[i], data: rec.s.map((s) => s[k]) })),
+      series: kunci.map((k, i) => ({
+        name: TINGKAT[i], color: WARNA.tingkat[i], data: rec.s.map((s) => s[k] || 0),
+        // Sangat Baik selalu diberi label di atas batang, termasuk 0%, agar nilainya terlihat walau potongannya tipis
+        ...(i === 0 ? { dataLabels: { enabled: true, inside: false, crop: false, overflow: "allow", y: -2,
+          formatter() { return Highcharts.numberFormat(this.y, 1) + "%"; },
+          style: { color: "#0B6F60", fontWeight: "600", fontSize: "12px", textOutline: "none" } } } : {}),
+      })),
     });
 
     // Bakat paling menonjol

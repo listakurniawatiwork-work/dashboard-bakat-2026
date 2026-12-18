@@ -11,9 +11,11 @@
   <script src="https://cdn.jsdelivr.net/npm/highcharts@11/modules/accessibility.js"></script>
 </head>
 <body>
+  <div class="brand">
+    <div class="wrap"><img src="assets/logo-bppp.png" alt="Kemendikdasmen — Balai Pengelolaan Pengujian Pendidikan" class="logo"></div>
+  </div>
   <header class="top">
     <div class="wrap">
-      <p class="eyebrow">Balai Pengelolaan Pengujian Pendidikan</p>
       <h1>Asesmen Bakat Murid <span id="tahun">2026</span></h1>
       <p class="lede">Profil hasil tujuh subtes bakat menurut wilayah, jenis sekolah, dan jenis kelamin.</p>
     </div>
@@ -79,7 +81,9 @@
     <section class="grid one">
       <article class="card">
         <h2>Persentase tingkat bakat</h2>
+        <p class="sub-judul">Tingkat nasional <span class="note">(pembanding tetap, tidak ikut filter)</span></p>
         <div class="table-wrap"><table id="t-tingkat" class="tingkat"></table></div>
+        <p class="sub-judul" id="judul-tumpuk">Wilayah terpilih</p>
         <div id="c-tumpuk" class="chart"></div>
       </article>
     </section>
