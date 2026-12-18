@@ -15,6 +15,7 @@ abm-dashboard/
 ├── data/                   # dihasilkan oleh tools/buat_data_dashboard.ipynb
 │   ├── meta.json           # tahun, daftar subtes, daftar provinsi dan kab/kota
 │   ├── nasional.json
+│   ├── provinsi.json       # semua baris provinsi, untuk peta
 │   ├── wilayah/<provinsi>.json
 │   └── sekolah/<provinsi>.json
 └── tools/
@@ -28,6 +29,7 @@ abm-dashboard/
 | Kartu peserta dan sekolah | `tab_ringkasan` |
 | Donat sekolah (SMA/SMK/MA) dan peserta (L/P) | `tab_ringkasan` |
 | Partisipasi per jenjang menurut status dan jenis kelamin | `tab_ringkasan` |
+| Peta Indonesia: rerata skor per subtes atau bakat paling menonjol per provinsi (klik provinsi untuk memilihnya) | `tab_ringkasan`, `tab_subtes` (lewat `data/provinsi.json`) |
 | Rerata skor per jenjang, dengan penanda rerata nasional | `tab_subtes` |
 | Tabel dan batang bertumpuk tingkat bakat | `tab_subtes` |
 | Bakat paling menonjol | `tab_subtes` (`pct_menonjol`) |
@@ -56,5 +58,6 @@ python -m http.server 8000
 
 - Bisa langsung di-host di server web mana pun (Nginx/Apache milik kantor) atau GitHub Pages / GitLab Pages: cukup unggah seluruh folder.
 - Aktifkan kompresi gzip/brotli untuk file `.json` di server; ukuran file sekolah per provinsi bisa beberapa MB pada data asli dan mengecil sekitar 80% setelah dikompresi.
-- Grafik memakai **Highcharts** dari CDN jsDelivr. Highcharts gratis untuk penggunaan non-komersial tertentu; untuk situs instansi, pastikan lisensinya sesuai (dashboard BPPP yang ada sudah memakai Highcharts). Bila server tidak boleh memuat CDN, unduh `highcharts.js`, `highcharts-more.js`, dan `modules/accessibility.js` ke `assets/vendor/` lalu ubah tiga tag `<script>` di `index.html`.
+- Peta memakai `modules/map.js` dan batas provinsi dari paket `@highcharts/map-collection` (berkas `countries/id/id-all.topo.json`), juga dari jsDelivr. Peta ini memuat 34 provinsi lama, sehingga empat provinsi pemekaran Papua (Papua Selatan, Papua Tengah, Papua Pegunungan, Papua Barat Daya) ditampilkan bergabung dengan provinsi induknya; angka gabungannya dihitung berbobot jumlah peserta. Bila nama provinsi di data berbeda penulisan, tambahkan padanannya di konstanta `KODE_PETA` di `assets/app.js`.
+- Grafik memakai **Highcharts** dari CDN jsDelivr. Highcharts gratis untuk penggunaan non-komersial tertentu; untuk situs instansi, pastikan lisensinya sesuai (dashboard BPPP yang ada sudah memakai Highcharts). Bila server tidak boleh memuat CDN, unduh `highcharts.js`, `highcharts-more.js`, dan `modules/accessibility.js` ke `assets/vendor/` lalu ubah tag `<script>` di `index.html` (termasuk `modules/map.js`) serta `PETA_URL` di `assets/app.js`.
 - Sebelum publikasi, pastikan kebijakan data mengizinkan hasil per sekolah ditampilkan publik. Bila tidak, jalankan notebook tanpa file sekolah (hapus atau pindahkan `tab_*_sekolah`); dropdown sekolah otomatis nonaktif.

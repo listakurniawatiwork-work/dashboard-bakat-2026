@@ -12,6 +12,23 @@
     tingkat: ["#0E9A85", "#7FD9C9", "#FFE476", "#F28B66"],
   };
   const TINGKAT = ["Sangat Baik", "Baik", "Sedang", "Kurang"];
+  const WARNA_SUBTES = { Bahasa: "#1BA68A", Klerikal: "#5B8DEF", Kuantitatif: "#F2A541", Mekanik: "#E4572E",
+    Penalaran: "#8E6BBF", Spasial: "#2BB3C0", Verbal: "#D16BA5" };
+  const PETA_URL = "https://cdn.jsdelivr.net/npm/@highcharts/map-collection/countries/id/id-all.topo.json";
+  // Nama provinsi (dinormalisasi) -> kode peta Highcharts. Provinsi pemekaran Papua digabung ke provinsi induk di peta.
+  const KODE_PETA = {
+    "aceh": "id-ac", "sumatera utara": "id-su", "sumatera barat": "id-sb", "riau": "id-ri", "kepulauan riau": "id-kr",
+    "jambi": "id-ja", "sumatera selatan": "id-sl", "kepulauan bangka belitung": "id-bb", "bangka belitung": "id-bb",
+    "bengkulu": "id-be", "lampung": "id-1024", "dki jakarta": "id-jk", "jakarta": "id-jk", "jawa barat": "id-jr",
+    "banten": "id-bt", "jawa tengah": "id-jt", "di yogyakarta": "id-yo", "d i yogyakarta": "id-yo", "daerah istimewa yogyakarta": "id-yo",
+    "yogyakarta": "id-yo", "jawa timur": "id-ji", "bali": "id-ba", "nusa tenggara barat": "id-nb",
+    "nusa tenggara timur": "id-nt", "kalimantan barat": "id-kb", "kalimantan tengah": "id-kt",
+    "kalimantan selatan": "id-ks", "kalimantan timur": "id-ki", "kalimantan utara": "id-ku", "sulawesi utara": "id-sw",
+    "gorontalo": "id-go", "sulawesi tengah": "id-st", "sulawesi barat": "id-sr", "sulawesi selatan": "id-se",
+    "sulawesi tenggara": "id-sg", "maluku": "id-ma", "maluku utara": "id-la", "papua barat": "id-ib",
+    "papua barat daya": "id-ib", "papua": "id-pa", "papua selatan": "id-pa", "papua tengah": "id-pa", "papua pegunungan": "id-pa",
+  };
+  const normal = (t) => String(t).toLowerCase().replace(/^prov(insi)?\.?\s*/, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
   const MIN_N = 30;
 
   const el = (id) => document.getElementById(id);
@@ -27,7 +44,7 @@
     tooltip: { valueDecimals: 0 },
   });
 
-  const state = { meta: null, nasional: null, wilayah: {}, sekolah: {}, charts: {} };
+  const state = { meta: null, nasional: null, provinsi: null, peta: null, wilayah: {}, sekolah: {}, charts: {} };
 
   async function ambilJSON(path) {
     const r = await fetch(path);
@@ -134,25 +151,25 @@
       ]);
     }
 
-    // Rerata
-    const garisNas = nasional ? nasional.s.map((s) => s.rerata) : null;
+    // Rerata skor per jenjang
+    const garisNas = nasional ? nasional.s.map((x) => x.rerata) : null;
     if (!modeSekolah) {
       el("judul-rerata").textContent = "Rerata skor bakat per jenjang";
       el("note-rerata").textContent = "Skor 0–100. Tanda ◆ menunjukkan rerata nasional; arahkan kursor ke batang untuk melihat angkanya.";
       const seri = JENJANG.map((nm, i) => ({
-        name: nm, color: WARNA.jenjang[i],
-        data: jenjang[i] ? jenjang[i].s.map((s) => s.rerata) : m.subtes.map(() => null),
+        name: nm, color: WARNA.jenjang[i], tooltip: { valueDecimals: 2 },
+        data: jenjang[i] ? jenjang[i].s.map((x) => x.rerata) : m.subtes.map(() => null),
       }));
       if (garisNas) seri.push({ type: "scatter", name: "Rerata nasional", data: garisNas, color: "#1f2a2e",
-        marker: { symbol: "diamond", radius: 4 }, dataLabels: { enabled: false }, tooltip: { pointFormat: "{point.y:,.2f}" } });
-      batangKelompok("c-rerata", m.subtes, seri.map((s) => ({ ...s, tooltip: { valueDecimals: 2 } })), { max: 100, allowDecimals: true });
+        marker: { symbol: "diamond", radius: 4 }, tooltip: { pointFormat: "{point.y:,.2f}" } });
+      batangKelompok("c-rerata", m.subtes, seri, { max: 100, allowDecimals: true });
       state.charts["c-rerata"].update({ plotOptions: { column: { dataLabels: { enabled: false } } } });
     } else {
       el("judul-rerata").textContent = "Rerata skor sekolah dibanding nasional";
       el("note-rerata").textContent = "Skor 0–100. Pembanding adalah rerata nasional untuk jenis sekolah dan jenis kelamin yang sama.";
       batangKelompok("c-rerata", m.subtes, [
-        { name: "Sekolah", data: rec.s.map((s) => s.rerata), color: WARNA.jenjang[0], tooltip: { valueDecimals: 2 } },
-        { name: "Nasional", data: rec.s.map((s) => s.rerata_nasional), color: "#B9C4BA", tooltip: { valueDecimals: 2 } },
+        { name: "Sekolah", data: rec.s.map((x) => x.rerata), color: WARNA.jenjang[0], tooltip: { valueDecimals: 2 } },
+        { name: "Nasional", data: rec.s.map((x) => x.rerata_nasional), color: "#B9C4BA", tooltip: { valueDecimals: 2 } },
       ], { max: 100, allowDecimals: true });
       state.charts["c-rerata"].update({ plotOptions: { column: { dataLabels: { format: "{y:,.2f}" } } } });
     }
@@ -203,6 +220,62 @@
     }
   }
 
+  // ---------- peta ----------
+  function gambarPeta() {
+    if (!state.peta || !state.provinsi) return;
+    const m = state.meta;
+    const jenis = el("f-jenis").value, jk = el("f-jk").value, prov = el("f-prov").value;
+    const ukuran = el("m-ukuran").value, iSub = Number(el("m-subtes").value);
+    el("m-subtes-lbl").hidden = ukuran !== "rerata";
+
+    // Kumpulkan per kode peta; provinsi yang berbagi kode digabung berbobot jumlah peserta
+    const grup = {};
+    state.provinsi.filter((b) => b.jenis_sekolah === jenis && b.jenis_kelamin === jk).forEach((b) => {
+      const kode = KODE_PETA[normal(b.provinsi)];
+      if (!kode) return;
+      const x = buka(b);
+      (grup[kode] ??= []).push(x);
+    });
+    const data = Object.entries(grup).map(([kode, xs]) => {
+      const n = xs.reduce((a, x) => a + x.r.peserta, 0);
+      const rata = (k, i) => xs.reduce((a, x) => a + (x.s[i][k] || 0) * x.r.peserta, 0) / n;
+      const menonjol = m.subtes.map((_, i) => rata("pct_menonjol", i));
+      const top = menonjol.indexOf(Math.max(...menonjol));
+      const utama = xs.slice().sort((a, b) => b.r.peserta - a.r.peserta)[0];
+      return {
+        "hc-key": kode, nama: xs.map((x) => x.provinsi).join(", "), provinsi: utama.provinsi, peserta: n,
+        value: ukuran === "rerata" ? rata("rerata", iSub) : top, top: m.subtes[top], pTop: menonjol[top],
+        rerata: rata("rerata", iSub),
+        borderColor: xs.some((x) => x.provinsi === prov) ? "#1f2a2e" : "#ffffff",
+        borderWidth: xs.some((x) => x.provinsi === prov) ? 2 : 0.6,
+      };
+    });
+
+    const kategori = ukuran === "menonjol";
+    el("judul-peta").textContent = kategori ? "Bakat paling menonjol di setiap provinsi" : `Rerata skor ${m.subtes[iSub]} di setiap provinsi`;
+    el("note-peta").textContent = (kategori ? "Warna menunjukkan subtes yang paling sering menjadi bakat paling menonjol siswa di provinsi itu." :
+      "Warna makin gelap berarti rerata skor makin tinggi (skala 0–100).") + " Klik provinsi untuk melihat detailnya. Provinsi hasil pemekaran Papua ditampilkan bersama provinsi induknya.";
+
+    if (state.charts["c-peta"]) state.charts["c-peta"].destroy();
+    state.charts["c-peta"] = Highcharts.mapChart("c-peta", {
+      chart: { map: state.peta },
+      mapNavigation: { enabled: true, buttonOptions: { verticalAlign: "bottom" } },
+      colorAxis: kategori ? {
+        dataClasses: m.subtes.map((nm, i) => ({ from: i, to: i, name: nm, color: WARNA_SUBTES[nm] })),
+      } : { min: Math.floor(Math.min(...data.map((d) => d.value))), max: Math.ceil(Math.max(...data.map((d) => d.value))),
+            minColor: "#E6F5F1", maxColor: "#0B6F60", labels: { format: "{value}" } },
+      legend: kategori ? { layout: "horizontal", align: "center", verticalAlign: "bottom" } : { title: { text: "Rerata skor" } },
+      tooltip: { formatter() {
+        const p = this.point;
+        return `<b>${p.nama}</b><br>Peserta: ${fmt(p.peserta)}<br>Rerata ${m.subtes[iSub]}: ${fmt(p.rerata, 2)}<br>Paling menonjol: ${p.top} (${fmt(p.pTop, 1)}%)`;
+      } },
+      plotOptions: { series: { cursor: "pointer", point: { events: { click() { el("f-prov").value = this.provinsi; gantiProv(); } } } } },
+      series: [{ name: "Provinsi", joinBy: "hc-key", data, nullColor: "#eef1f0",
+        states: { hover: { brightness: 0.1 } },
+        dataLabels: { enabled: false } }],
+    });
+  }
+
   // ---------- filter ----------
   async function perbarui() {
     const prov = el("f-prov").value, kab = el("f-kab").value, jk = el("f-jk").value;
@@ -245,6 +318,7 @@
     el("scope-warn").hidden = !kecil;
     el("scope-warn").textContent = kecil ? `Peserta hanya ${fmt(ctx.rec.r.peserta)} siswa (kurang dari ${MIN_N}); persentase dan rerata perlu dibaca hati-hati.` : "";
     gambar(ctx);
+    if (!modeSekolah) gambarPeta();
   }
 
   async function gantiProv() {
@@ -282,6 +356,12 @@
   async function mulai() {
     state.meta = await ambilJSON("data/meta.json");
     state.nasional = await ambilJSON("data/nasional.json");
+    try { state.provinsi = await ambilJSON("data/provinsi.json"); } catch (e) { state.provinsi = null; }
+    try { state.peta = await ambilJSON(PETA_URL); } catch (e) { state.peta = null; console.warn("Peta tidak dapat dimuat", e); }
+    if (!state.peta || !state.provinsi) document.getElementById("c-peta").closest("section").hidden = true;
+    isiSelect(el("m-subtes"), state.meta.subtes.map((s2, i) => [String(i), s2]), "0");
+    el("m-ukuran").addEventListener("change", gambarPeta);
+    el("m-subtes").addEventListener("change", gambarPeta);
     el("tahun").textContent = el("tahun2").textContent = state.meta.tahun;
     document.title = `Dashboard Asesmen Bakat Murid ${state.meta.tahun}`;
     isiSelect(el("f-prov"), [[SEMUA, "Seluruh Indonesia"], ...state.meta.provinsi.map((p) => [p.provinsi, p.provinsi])], SEMUA);

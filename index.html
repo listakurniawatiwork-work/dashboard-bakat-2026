@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="assets/style.css">
   <script src="https://cdn.jsdelivr.net/npm/highcharts@11/highcharts.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/highcharts@11/highcharts-more.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highcharts@11/modules/map.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/highcharts@11/modules/accessibility.js"></script>
 </head>
 <body>
@@ -36,6 +37,25 @@
     </div>
 
     <section class="kpis" id="kpis"></section>
+
+    <section class="grid one only-wilayah">
+      <article class="card">
+        <div class="map-head">
+          <div>
+            <h2 id="judul-peta">Peta sebaran antarprovinsi</h2>
+            <p class="note" id="note-peta">Klik provinsi untuk melihat detailnya.</p>
+          </div>
+          <div class="map-ctrl">
+            <label>Tampilkan<select id="m-ukuran">
+              <option value="rerata">Rerata skor subtes</option>
+              <option value="menonjol">Bakat paling menonjol</option>
+            </select></label>
+            <label id="m-subtes-lbl">Subtes<select id="m-subtes"></select></label>
+          </div>
+        </div>
+        <div id="c-peta" class="chart map"></div>
+      </article>
+    </section>
 
     <section class="grid two">
       <article class="card only-wilayah"><h2>Sekolah yang berpartisipasi</h2><div id="c-donat-sek" class="chart"></div></article>
