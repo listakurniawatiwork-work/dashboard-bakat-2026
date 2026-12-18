@@ -222,7 +222,7 @@
         yAxis: { min: 0, max: 100, title: { text: "Skor" } },
         legend: { enabled: false },
         plotOptions: { boxplot: { fillColor: "#1BA68A", color: "#0B6F60", medianColor: "#ffffff", medianWidth: 2, whiskerLength: "40%" } },
-        tooltip: { pointFormat: "Maks: {point.high}<br>Q3: {point.q3}<br>Median: {point.median}<br>Q1: {point.q1}<br>Min: {point.low}" },
+        tooltip: { pointFormat: "Skor tertinggi: {point.high}<br>¾ siswa skornya di bawah: {point.q3}<br>Skor tengah (median): {point.median}<br>¼ siswa skornya di bawah: {point.q1}<br>Skor terendah: {point.low}" },
         series: [{ name: "Skor", data: rec.q.map((q) => [q.minimum, q.q1, q.median, q.q3, q.maksimum]) }],
       });
     }
@@ -336,8 +336,12 @@
       isiSelect(kabSel, [[SEMUA, "Semua kab/kota"]], SEMUA);
       kabSel.disabled = true;
     } else {
-      const p = state.meta.provinsi.find((x) => x.provinsi === prov);
-      isiSelect(kabSel, [[SEMUA, "Semua kab/kota"], ...p.kabkota.map((k) => [k, k])], SEMUA);
+      // Daftar kab/kota diambil langsung dari file wilayah provinsi,
+      // supaya selalu cocok dengan data yang sedang dipakai.
+      const rows = await dataWilayah(prov);
+      const kabs = [...new Set(rows.filter((b) => b.level === "Kabupaten/Kota").map((b) => b.kabkota))]
+        .sort((a, b) => a.localeCompare(b, "id"));
+      isiSelect(kabSel, [[SEMUA, "Semua kab/kota"], ...kabs.map((k) => [k, k])], SEMUA);
       kabSel.disabled = false;
     }
     await gantiKab();

@@ -95,4 +95,13 @@ tr.t-k { background: var(--k); }
 .brand { background: #fff; border-bottom: 1px solid var(--line); }
 .brand .wrap { padding-top: 12px; padding-bottom: 12px; }
 .brand .logo { height: 58px; width: auto; display: block; }
-@media (max-width: 600px) { .brand .logo { height: 34px; } }
+.brand-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.logo-kanan { display: flex; align-items: center; gap: 18px; }
+.brand .logo-kanan .logo { height: 50px; }
+.brand .logo-kanan .logo-bulat { height: 54px; }
+@media (max-width: 600px) {
+  .brand .logo { height: 34px; }
+  .brand .logo-kanan { gap: 10px; }
+  .brand .logo-kanan .logo { height: 28px; }
+  .brand .logo-kanan .logo-bulat { height: 32px; }
+}

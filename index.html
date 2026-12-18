@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard Asesmen Bakat Murid Tahun 2026</title>
+  <title>Dashboard Asesmen Bakat Murid 2026</title>
   <link rel="stylesheet" href="assets/style.css">
   <script src="https://cdn.jsdelivr.net/npm/highcharts@11/highcharts.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/highcharts@11/highcharts-more.js"></script>
@@ -12,12 +12,18 @@
 </head>
 <body>
   <div class="brand">
-    <div class="wrap"><img src="assets/logo-bppp.png" alt="Kemendikdasmen — Balai Pengelolaan Pengujian Pendidikan" class="logo"></div>
+    <div class="wrap brand-row">
+      <img src="assets/logo-bppp.png" alt="Kemendikdasmen — Balai Pengelolaan Pengujian Pendidikan" class="logo">
+      <div class="logo-kanan">
+        <img src="assets/logo-bp3.png" alt="BP3 — Balai Pengelolaan Pengujian Pendidikan" class="logo">
+        <img src="assets/logo-blu-speed.png" alt="BLU Speed" class="logo logo-bulat">
+      </div>
+    </div>
   </div>
   <header class="top">
     <div class="wrap">
       <h1>Asesmen Bakat Murid <span id="tahun">2026</span></h1>
-      <p class="lede">PROFIL HASIL BAKAT MURID</p>
+      <p class="lede">Profil hasil tujuh subtes bakat menurut wilayah, jenis sekolah, dan jenis kelamin.</p>
     </div>
   </header>
 
@@ -81,7 +87,7 @@
     <section class="grid one">
       <article class="card">
         <h2>Persentase tingkat bakat</h2>
-        <p class="sub-judul">Tingkat nasional <span class="note">(pembanding tetap)</span></p>
+        <p class="sub-judul">Tingkat nasional <span class="note">(pembanding tetap, tidak ikut filter)</span></p>
         <div class="table-wrap"><table id="t-tingkat" class="tingkat"></table></div>
         <p class="sub-judul" id="judul-tumpuk">Wilayah terpilih</p>
         <div id="c-tumpuk" class="chart"></div>
@@ -91,17 +97,19 @@
     <section class="grid two">
       <article class="card">
         <h2>Bakat paling menonjol</h2>
+        <p class="note">Persentase siswa yang subtes ini menjadi bakat paling menonjolnya, berdasarkan skor baku terhadap rerata nasional.</p>
         <div id="c-menonjol" class="chart"></div>
       </article>
       <article class="card only-wilayah" id="card-box">
-        <h2>Disparitas bakat</h2>
+        <h2>Disparitas bakat: seberapa beragam skor siswa</h2>
+        <p class="note">Makin panjang kotak hijau (tempat separuh siswa berada, dengan garis putih sebagai skor tengah), makin beragam skor siswa pada subtes itu.</p>
         <div id="c-box" class="chart"></div>
       </article>
     </section>
   </main>
 
   <footer class="wrap foot">
-    <p>Sumber: Data Ujian Asesmen bakat Murid Tahun 2026 <span id="tahun2">2026</span>. Balai Pengelolaan Pengujian Pendidikan.</p>
+    <p>Sumber: hasil tabulasi ABM <span id="tahun2">2026</span>, Tim Analisis BP3. Angka dengan peserta kurang dari 30 ditandai karena kurang stabil.</p>
   </footer>
 
   <script src="assets/app.js"></script>
